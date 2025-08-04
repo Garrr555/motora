@@ -4,8 +4,10 @@
 import { useState } from "react";
 import { validateLogin } from "@/utils/validation";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  const route = useRouter()
   const [form, setForm] = useState({
     email: "",
     password: "",
@@ -22,19 +24,30 @@ export default function LoginPage() {
     setIsValid(isValid);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault();
+
     const savedUsers = JSON.parse(
       localStorage.getItem("registeredUsers") || "[]"
     );
+
     const foundUser = savedUsers.find(
       (u: any) => u.email === form.email && u.password === form.password
     );
 
-    if (foundUser) {
-      toast.success("Login successful!");
-    } else {
+    if (!foundUser) {
       toast.error("Invalid email or password");
+      return;
     }
+
+    // Simpan user yang sedang login
+    localStorage.setItem("loggedInUser", JSON.stringify(foundUser));
+
+    toast.success("Login successful!");
+
+    // Redirect ke home
+    window.location.href = "/";
+    route.push("/")
   };
 
   return (
@@ -50,7 +63,7 @@ export default function LoginPage() {
         </div>
 
         <form
-          onSubmit={handleSubmit}
+          onSubmit={(e) => handleSubmit(e)}
           className="bg-white shadow-md rounded-xl p-8 space-y-4"
         >
           {/* Email */}
